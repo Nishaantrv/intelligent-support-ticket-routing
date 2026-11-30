@@ -16,7 +16,7 @@ class Customer(Base):
     email: Mapped[str] = mapped_column(String(160), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
     company: Mapped[str] = mapped_column(String(120))
-    tier: Mapped[str] = mapped_column(String(32), default="Free")  # Enterprise | Pro | Free
+    tier: Mapped[str] = mapped_column(String(32), default="Free")
     arr: Mapped[int] = mapped_column(Integer, default=0)
     region: Mapped[str] = mapped_column(String(40), default="US-East")
     account_manager: Mapped[str] = mapped_column(String(100), default="Unassigned")
@@ -33,7 +33,7 @@ class SupportAgent(Base):
     active_tickets: Mapped[int] = mapped_column(Integer, default=0)
     max_capacity: Mapped[int] = mapped_column(Integer, default=8)
     is_online: Mapped[bool] = mapped_column(Boolean, default=True)
-    seniority: Mapped[str] = mapped_column(String(32), default="Mid")  # Junior | Mid | Senior | Lead
+    seniority: Mapped[str] = mapped_column(String(32), default="Mid")
 
 
 class SystemOutage(Base):
@@ -43,7 +43,7 @@ class SystemOutage(Base):
     product_area: Mapped[str] = mapped_column(String(80), index=True)
     title: Mapped[str] = mapped_column(String(200))
     severity: Mapped[str] = mapped_column(String(16), default="P0")
-    status: Mapped[str] = mapped_column(String(32), default="ACTIVE")  # ACTIVE | RESOLVED
+    status: Mapped[str] = mapped_column(String(32), default="ACTIVE")
     keywords_json: Mapped[str] = mapped_column(Text, default="[]")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -68,6 +68,10 @@ class Ticket(Base):
     churn_risk: Mapped[str] = mapped_column(String(16), default="Low")
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
     outage_linked: Mapped[bool] = mapped_column(Boolean, default=False)
+    category_scores_json: Mapped[str] = mapped_column(Text, default="{}")
+    emotion_scores_json: Mapped[str] = mapped_column(Text, default="{}")
+    plain_english_summary: Mapped[str] = mapped_column(Text, default="")
+    models_used_json: Mapped[str] = mapped_column(Text, default="[]")
 
     can_auto_resolve: Mapped[bool] = mapped_column(Boolean, default=False)
     draft_response: Mapped[str] = mapped_column(Text, default="")
@@ -87,7 +91,7 @@ class Ticket(Base):
     prompt_injection_detected: Mapped[bool] = mapped_column(Boolean, default=False)
 
     processing_time_ms: Mapped[float] = mapped_column(Float, default=0.0)
-    llm_provider_used: Mapped[str] = mapped_column(String(32), default="mock")
+    llm_provider_used: Mapped[str] = mapped_column(String(64), default="local_hf")
     trace_json: Mapped[str] = mapped_column(Text, default="[]")
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -100,7 +104,7 @@ class HumanFeedback(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     ticket_id: Mapped[str] = mapped_column(String(40), index=True)
     reviewer_name: Mapped[str] = mapped_column(String(120))
-    action: Mapped[str] = mapped_column(String(24))  # approve | override
+    action: Mapped[str] = mapped_column(String(24))
     original_category: Mapped[str] = mapped_column(String(80))
     final_category: Mapped[str] = mapped_column(String(80))
     original_priority: Mapped[str] = mapped_column(String(8))

@@ -60,7 +60,7 @@ def test_agent_ranking_and_sla_calculation(tmp_path: Path):
 
 def test_chromadb_kb_indexing_and_retrieval(tmp_path: Path):
     kb_dir = Path(__file__).resolve().parents[1] / "data" / "kb_articles"
-    vs = VectorStoreManager(persist_dir=str(tmp_path / "chroma_test"), kb_dir=str(kb_dir))
+    vs = VectorStoreManager(persist_dir=str(tmp_path / "chroma_test"), kb_dir=str(kb_dir), use_neural_embeddings=False)
     indexed = vs.index_kb_articles()
     assert indexed >= 8
 

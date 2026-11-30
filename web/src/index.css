@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background: #ece6df;
+    color: #171717;
+    overflow-x: hidden;
+  }
+}
+
+/* Warm architectural background inspired by the Lisso aesthetic */
+.lisso-stage {
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 10%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 65%),
+    radial-gradient(ellipse 65% 60% at 85% 18%, rgba(246, 236, 224, 0.9) 0%, rgba(246, 236, 224, 0) 68%),
+    radial-gradient(ellipse 60% 45% at 42% 96%, rgba(196, 173, 152, 0.42) 0%, rgba(196, 173, 152, 0) 70%),
+    linear-gradient(155deg, #f8f5f1 0%, #f1ebe4 52%, #e8dfd5 100%);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.floating-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 36px -14px rgba(28, 25, 23, 0.09), 0 2px 6px -1px rgba(28, 25, 23, 0.03);
+}
+
+.floating-card:hover {
+  box-shadow: 0 22px 48px -16px rgba(28, 25, 23, 0.14), 0 4px 12px -2px rgba(28, 25, 23, 0.05);
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.45);
+}

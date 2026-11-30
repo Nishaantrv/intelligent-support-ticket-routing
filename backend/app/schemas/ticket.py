@@ -14,7 +14,7 @@ CategoryType = Literal[
 PriorityType = Literal["P0", "P1", "P2", "P3"]
 SentimentType = Literal["Angry / Urgent", "Frustrated", "Neutral", "Positive"]
 TicketStatusType = Literal["AUTO_RESOLVED", "PENDING_HITL", "ROUTED", "RESOLVED"]
-ChannelType = Literal["email", "web_form", "chat", "api"]
+ChannelType = Literal["email", "web_form", "chat", "api", "voice"]
 
 
 class TicketCreate(BaseModel):
@@ -48,6 +48,9 @@ class TriageOutput(BaseModel):
     outage_linked: bool = False
     active_outage_id: Optional[str] = None
     reasoning: str
+    category_scores: dict[str, float] = Field(default_factory=dict)
+    emotion_scores: dict[str, float] = Field(default_factory=dict)
+    models_used: list[str] = Field(default_factory=list)
 
 
 class KBCitation(BaseModel):
@@ -63,6 +66,8 @@ class RAGOutput(BaseModel):
     resolution_confidence: float = Field(default=0.0, ge=0.0, le=1.0)
     draft_response: str = ""
     internal_agent_brief: str = ""
+    plain_english_summary: str = ""
+    models_used: list[str] = Field(default_factory=list)
 
 
 class RoutingOutput(BaseModel):
@@ -74,16 +79,6 @@ class RoutingOutput(BaseModel):
     sla_hours: int
     overflow_triggered: bool = False
     routing_rationale: str
-
-
-class TraceStep(BaseModel):
-    step: str
-    agent: str
-    started_at: str
-    duration_ms: float
-    tools_called: list[str] = Field(default_factory=list)
-    summary: str
-    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class GuardrailReport(BaseModel):
@@ -112,6 +107,10 @@ class TicketResponse(BaseModel):
     churn_risk: str
     confidence: float
     outage_linked: bool = False
+    category_scores: dict[str, float] = Field(default_factory=dict)
+    emotion_scores: dict[str, float] = Field(default_factory=dict)
+    plain_english_summary: str = ""
+    models_used: list[str] = Field(default_factory=list)
 
     can_auto_resolve: bool = False
     draft_response: str = ""
@@ -131,7 +130,7 @@ class TicketResponse(BaseModel):
     prompt_injection_detected: bool = False
 
     processing_time_ms: float = 0.0
-    llm_provider_used: str = "mock"
+    llm_provider_used: str = "local_hf"
     trace: list[dict[str, Any]] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
@@ -145,3 +144,7 @@ class HumanReviewRequest(BaseModel):
     override_queue: Optional[str] = None
     override_agent_id: Optional[str] = None
     notes: str = ""
+
+
+class ModelAnalyzeRequest(BaseModel):
+    text: str = Field(..., min_length=3, max_length=4000)

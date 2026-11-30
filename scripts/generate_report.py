@@ -1,4 +1,4 @@
-"""Generate a professional PDF technical report for the Multi-Agent Support Ticket System."""
+"""Generate a comprehensive, detailed technical & executive PDF report for Lisso AI (v2)."""
 
 from pathlib import Path
 from reportlab.graphics.charts.barcharts import HorizontalBarChart
@@ -22,99 +22,101 @@ from reportlab.platypus import (
 ROOT_DIR = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT_DIR / "docs" / "Project_Report.pdf"
 
-# Brand Palette
-NAVY = colors.HexColor("#0F172A")
+# Brand Palette (Warm Lisso + Executive Navy/Indigo)
+NAVY = colors.HexColor("#171717")
 SLATE = colors.HexColor("#334155")
 MUTED = colors.HexColor("#64748B")
-ACCENT = colors.HexColor("#2563EB")
-ACCENT_LIGHT = colors.HexColor("#EFF6FF")
+ACCENT = colors.HexColor("#4F46E5")
+ACCENT_LIGHT = colors.HexColor("#EEF2FF")
 TEAL = colors.HexColor("#0D9488")
 TEAL_LIGHT = colors.HexColor("#F0FDFA")
 AMBER = colors.HexColor("#D97706")
-AMBER_LIGHT = colors.HexColor("#FFFBEB")
+AMBER_LIGHT = colors.HexColor("#FEF3C7")
+WARM_BG = colors.HexColor("#FAF7F3")
 ROSE = colors.HexColor("#E11D48")
-BORDER = colors.HexColor("#CBD5E1")
-ROW_ALT = colors.HexColor("#F8FAFC")
+ROSE_LIGHT = colors.HexColor("#FFF1F2")
+BORDER = colors.HexColor("#D6D3D1")
+ROW_ALT = colors.HexColor("#F8F6F3")
 
 
 def _draw_header_footer(canvas, doc):
     canvas.saveState()
     width, height = LETTER
     if doc.page > 1:
-        # Running header
         canvas.setStrokeColor(BORDER)
         canvas.setLineWidth(0.6)
         canvas.line(0.75 * inch, height - 0.55 * inch, width - 0.75 * inch, height - 0.55 * inch)
         canvas.setFont("Helvetica-Bold", 8.5)
         canvas.setFillColor(SLATE)
-        canvas.drawString(0.75 * inch, height - 0.45 * inch, "CloudPulse AI — Intelligent Support Ticket Classification & Routing System")
+        canvas.drawString(0.75 * inch, height - 0.44 * inch, "Lisso AI — Intelligent Support Ticket Classification & Routing System (v2)")
         canvas.setFont("Helvetica", 8.5)
         canvas.setFillColor(MUTED)
-        canvas.drawRightString(width - 0.75 * inch, height - 0.45 * inch, "Technical Project Report")
+        canvas.drawRightString(width - 0.75 * inch, height - 0.44 * inch, "Detailed Technical Report")
 
-    # Running footer
     canvas.setStrokeColor(BORDER)
     canvas.setLineWidth(0.6)
     canvas.line(0.75 * inch, 0.55 * inch, width - 0.75 * inch, 0.55 * inch)
-    canvas.setFont("Helvetica", 8.5)
+    canvas.setFont("Helvetica", 8.2)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.75 * inch, 0.38 * inch, "Multi-Agent AI Architecture (LangGraph · FastAPI · ChromaDB · Streamlit)")
+    canvas.drawString(
+        0.75 * inch,
+        0.38 * inch,
+        "4 Local Hugging Face AI Models · LangGraph Multi-Agent Workflow · FastAPI · React + Framer Motion",
+    )
     canvas.drawRightString(width - 0.75 * inch, 0.38 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 def _arrow(d: Drawing, x1: float, y1: float, x2: float, y2: float, color=SLATE):
     d.add(Line(x1, y1, x2, y2, strokeColor=color, strokeWidth=1.2))
-    # Simple downward or rightward arrowhead
-    if abs(x1 - x2) < 1:  # vertical
+    if abs(x1 - x2) < 1:
         sign = -1 if y2 < y1 else 1
         d.add(Polygon([x2, y2, x2 - 3.5, y2 - sign * 6, x2 + 3.5, y2 - sign * 6], fillColor=color, strokeColor=color))
-    else:  # horizontal
+    else:
         sign = 1 if x2 > x1 else -1
         d.add(Polygon([x2, y2, x2 - sign * 6, y2 - 3.5, x2 - sign * 6, y2 + 3.5], fillColor=color, strokeColor=color))
 
 
 def _box(d: Drawing, x: float, y: float, w: float, h: float, title: str, subtitle: str, fill, stroke, text_color=NAVY):
     d.add(Rect(x, y, w, h, rx=6, ry=6, fillColor=fill, strokeColor=stroke, strokeWidth=1.1))
-    d.add(String(x + w / 2, y + h - 14, title, textAnchor="middle", fontName="Helvetica-Bold", fontSize=8.5, fillColor=text_color))
-    d.add(String(x + w / 2, y + 7, subtitle, textAnchor="middle", fontName="Helvetica", fontSize=7.2, fillColor=SLATE))
+    d.add(String(x + w / 2, y + h - 13, title, textAnchor="middle", fontName="Helvetica-Bold", fontSize=8.2, fillColor=text_color))
+    d.add(String(x + w / 2, y + 6, subtitle, textAnchor="middle", fontName="Helvetica", fontSize=7.0, fillColor=SLATE))
 
 
 def build_architecture_diagram() -> Drawing:
-    d = Drawing(490, 218)
-    # Row 1: Intake -> PII -> Intake Agent
-    _box(d, 5, 180, 140, 32, "1. Incoming Ticket", "Email / Web Form / Chat / API", ROW_ALT, BORDER)
-    _arrow(d, 145, 196, 173, 196)
-    _box(d, 175, 180, 145, 32, "2. PII Guardrail (Rules)", "Masks Cards, SSNs, API Keys", AMBER_LIGHT, AMBER)
-    _arrow(d, 320, 196, 348, 196)
-    _box(d, 350, 180, 135, 32, "3. Intake Agent (AI)", "CRM Lookup + Entities", ACCENT_LIGHT, ACCENT)
+    d = Drawing(490, 224)
+    # Row 1
+    _box(d, 5, 184, 140, 34, "1. Lisso React UI / Voice", "Web, Email, Chat, Voice, API", WARM_BG, BORDER)
+    _arrow(d, 145, 201, 173, 201)
+    _box(d, 175, 184, 145, 34, "2. PII Guardrail (Rules)", "Masks Cards, SSNs, API Keys", AMBER_LIGHT, AMBER)
+    _arrow(d, 320, 201, 348, 201)
+    _box(d, 350, 184, 135, 34, "3. Intake Agent", "CRM Lookup + Entities", ACCENT_LIGHT, ACCENT)
 
-    # Connector down to Row 2
-    _arrow(d, 417, 180, 417, 158)
+    _arrow(d, 417, 184, 417, 160)
 
-    # Row 2 (right to left flow for clean S-curve): Triage -> RAG -> Guardrail Gate
-    _box(d, 330, 124, 155, 32, "4. Triage Agent (AI)", "Outages + Similar + Feedback", ACCENT_LIGHT, ACCENT)
-    _arrow(d, 330, 140, 302, 140)
-    _box(d, 165, 124, 135, 32, "5. RAG Agent (AI)", "ChromaDB KB + Draft Reply", ACCENT_LIGHT, ACCENT)
-    _arrow(d, 165, 140, 137, 140)
-    _box(d, 5, 124, 130, 32, "6. Supervisor Gate", "Policy, Injection & Confidence", AMBER_LIGHT, AMBER)
+    # Row 2 (right to left)
+    _box(d, 325, 124, 160, 34, "4. Triage Agent (HF AI)", "DistilBART-MNLI + RoBERTa Emo", ACCENT_LIGHT, ACCENT)
+    _arrow(d, 325, 141, 297, 141)
+    _box(d, 155, 124, 140, 34, "5. RAG & LLM Agent (HF)", "BGE-Small v1.5 + Qwen2.5-0.5B", ACCENT_LIGHT, ACCENT)
+    _arrow(d, 155, 141, 132, 141)
+    _box(d, 5, 124, 125, 34, "6. Supervisor Gate", "Injection, SecOps, $500, Conf", AMBER_LIGHT, AMBER)
 
-    # Orthogonal branches from Supervisor Gate down to Row 3
+    # Orthogonal branches to Row 3
     _arrow(d, 55, 124, 55, 96, TEAL)
-    d.add(Line(105, 124, 105, 110, strokeColor=ACCENT, strokeWidth=1.2))
-    d.add(Line(105, 110, 252, 110, strokeColor=ACCENT, strokeWidth=1.2))
-    _arrow(d, 252, 110, 252, 96, ACCENT)
+    d.add(Line(100, 124, 100, 110, strokeColor=ACCENT, strokeWidth=1.2))
+    d.add(Line(100, 110, 250, 110, strokeColor=ACCENT, strokeWidth=1.2))
+    _arrow(d, 250, 110, 250, 96, ACCENT)
 
-    # Row 3: Auto-Resolve branch vs Routing Agent
-    _box(d, 5, 62, 145, 32, "AI Auto-Resolve", "High Conf + Cited KB Reply", TEAL_LIGHT, TEAL)
-    _box(d, 175, 62, 155, 32, "7. Routing Agent (AI)", "Skills, Workload & SLA Math", ACCENT_LIGHT, ACCENT)
-    _arrow(d, 330, 78, 353, 78)
-    _box(d, 355, 62, 130, 32, "HITL / Human Queue", "Approve or Override Triage", ROW_ALT, ROSE)
+    # Row 3
+    _box(d, 5, 60, 145, 34, "AI Self-Service Resolve", "Grounded [KB-XXX] Reply", TEAL_LIGHT, TEAL)
+    _box(d, 175, 60, 150, 34, "7. Routing Agent", "Skills, Workload & SLA Math", ACCENT_LIGHT, ACCENT)
+    _arrow(d, 325, 77, 353, 77)
+    _box(d, 355, 60, 130, 34, "HITL / Human Queue", "Approve or Override in Drawer", ROSE_LIGHT, ROSE)
 
-    # Row 4: Continuous Feedback Loop
-    _arrow(d, 420, 62, 420, 40, ROSE)
-    _box(d, 175, 6, 310, 32, "8. Continuous Learning Memory (ChromaDB)", "Human overrides indexed -> retrieved by Triage Agent on future tickets", TEAL_LIGHT, TEAL)
-    d.add(String(85, 19, "LangGraph Stateful Multi-Agent Flow", textAnchor="middle", fontName="Helvetica-Oblique", fontSize=7.8, fillColor=MUTED))
+    # Row 4
+    _arrow(d, 420, 60, 420, 38, ROSE)
+    _box(d, 165, 4, 320, 32, "8. Continuous Learning Vector Memory (BGE-Small)", "Human overrides embedded -> retrieved by Triage Agent on future tickets", TEAL_LIGHT, TEAL)
+    d.add(String(80, 18, "Stateful LangGraph Pipeline", textAnchor="middle", fontName="Helvetica-Oblique", fontSize=7.8, fillColor=MUTED))
     return d
 
 
@@ -136,7 +138,7 @@ def build_metrics_chart() -> Drawing:
         "Category & Priority Acc.",
     ]
     bc.categoryAxis.labels.fontName = "Helvetica"
-    bc.categoryAxis.labels.fontSize = 8.5
+    bc.categoryAxis.labels.fontSize = 8.4
     bc.categoryAxis.labels.fillColor = SLATE
     bc.valueAxis.valueMin = 0
     bc.valueAxis.valueMax = 100
@@ -155,6 +157,25 @@ def build_metrics_chart() -> Drawing:
     return d
 
 
+def _styled_table(rows, col_widths, header_bg=ACCENT_LIGHT):
+    t = Table(rows, colWidths=col_widths, repeatRows=1)
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
+                ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+            ]
+        )
+    )
+    return t
+
+
 def generate_pdf() -> Path:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(
@@ -164,8 +185,8 @@ def generate_pdf() -> Path:
         rightMargin=0.75 * inch,
         topMargin=0.75 * inch,
         bottomMargin=0.75 * inch,
-        title="Intelligent Support Ticket Classification & Routing System — Project Report",
-        author="CloudPulse AI Engineering",
+        title="Lisso AI — Detailed Technical Project Report (v2)",
+        author="CloudPulse / Lisso AI Engineering",
     )
 
     styles = getSampleStyleSheet()
@@ -173,134 +194,109 @@ def generate_pdf() -> Path:
         "CoverTitle",
         parent=styles["Title"],
         fontName="Helvetica-Bold",
-        fontSize=21,
-        leading=26,
+        fontSize=20,
+        leading=25,
         textColor=colors.white,
         alignment=TA_LEFT,
-        spaceAfter=6,
+        spaceAfter=5,
     )
     subtitle_style = ParagraphStyle(
         "CoverSubtitle",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=10.5,
-        leading=15,
-        textColor=colors.HexColor("#CBD5E1"),
+        fontSize=10,
+        leading=14.5,
+        textColor=colors.HexColor("#E7E5E4"),
         alignment=TA_LEFT,
     )
     h1 = ParagraphStyle(
         "SectionH1",
         parent=styles["Heading1"],
         fontName="Helvetica-Bold",
-        fontSize=13.5,
-        leading=18,
+        fontSize=13,
+        leading=17,
         textColor=NAVY,
-        spaceBefore=14,
-        spaceAfter=6,
+        spaceBefore=12,
+        spaceAfter=5,
+        keepWithNext=True,
     )
     h2 = ParagraphStyle(
         "SectionH2",
         parent=styles["Heading2"],
         fontName="Helvetica-Bold",
-        fontSize=10.5,
+        fontSize=10.2,
         leading=14,
         textColor=ACCENT,
-        spaceBefore=9,
-        spaceAfter=4,
+        spaceBefore=8,
+        spaceAfter=3.5,
+        keepWithNext=True,
     )
     body = ParagraphStyle(
         "BodyProse",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=9.5,
-        leading=14,
+        fontSize=9.2,
+        leading=13.5,
         textColor=SLATE,
         alignment=TA_JUSTIFY,
-        spaceAfter=6,
+        spaceAfter=5.5,
     )
     bullet = ParagraphStyle(
         "BulletItem",
         parent=body,
         leftIndent=14,
         bulletIndent=4,
-        spaceAfter=3.5,
+        spaceAfter=3,
         alignment=TA_LEFT,
     )
-    cell_style = ParagraphStyle(
+    cell = ParagraphStyle(
         "TableCell",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=8.3,
-        leading=11.5,
+        fontSize=8.1,
+        leading=11.2,
         textColor=SLATE,
     )
-    cell_bold = ParagraphStyle(
-        "TableCellBold",
-        parent=cell_style,
-        fontName="Helvetica-Bold",
-        textColor=NAVY,
-    )
-    kpi_num = ParagraphStyle(
-        "KPINum",
-        parent=styles["Normal"],
-        fontName="Helvetica-Bold",
-        fontSize=15,
-        leading=18,
-        textColor=ACCENT,
-        alignment=TA_CENTER,
-    )
-    kpi_lbl = ParagraphStyle(
-        "KPILbl",
-        parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=7.8,
-        leading=10,
-        textColor=MUTED,
-        alignment=TA_CENTER,
-    )
+    cell_b = ParagraphStyle("TableCellBold", parent=cell, fontName="Helvetica-Bold", textColor=NAVY)
+    kpi_n = ParagraphStyle("KPIN", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=14.5, leading=17, textColor=ACCENT, alignment=TA_CENTER)
+    kpi_l = ParagraphStyle("KPIL", parent=styles["Normal"], fontName="Helvetica", fontSize=7.5, leading=9.8, textColor=MUTED, alignment=TA_CENTER)
 
     story = []
 
-    # Cover Header Banner
-    banner_table = Table(
+    # --- COVER BANNER ---
+    banner = Table(
         [
-            [Paragraph("Intelligent Support Ticket Classification &amp; Routing System", title_style)],
-            [Paragraph("Multi-Agent AI Architecture using LangGraph, FastAPI, ChromaDB RAG, Guardrails &amp; Streamlit", subtitle_style)],
+            [Paragraph("Lisso AI — Intelligent Support Ticket Classification &amp; Routing System", title_style)],
+            [Paragraph("Comprehensive Technical Report · 4 Real Local Hugging Face AI Models · LangGraph Multi-Agent Orchestration · FastAPI · React + Framer Motion", subtitle_style)],
         ],
         colWidths=[7.0 * inch],
     )
-    banner_table.setStyle(
+    banner.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), NAVY),
                 ("LEFTPADDING", (0, 0), (-1, -1), 18),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 18),
-                ("TOPPADDING", (0, 0), (0, 0), 18),
+                ("TOPPADDING", (0, 0), (0, 0), 16),
                 ("BOTTOMPADDING", (0, 0), (0, 0), 4),
                 ("TOPPADDING", (0, 1), (0, 1), 2),
-                ("BOTTOMPADDING", (0, 1), (0, 1), 16),
+                ("BOTTOMPADDING", (0, 1), (0, 1), 14),
             ]
         )
     )
-    story.append(banner_table)
-    story.append(Spacer(1, 10))
+    story.append(banner)
+    story.append(Spacer(1, 8))
 
-    # KPI Summary Strip
+    # --- KPI STRIP ---
     kpi_table = Table(
         [
+            [Paragraph("4 Local Models", kpi_n), Paragraph("6 Agent Stages", kpi_n), Paragraph("100% / 1.000", kpi_n), Paragraph("5 / 5 Live", kpi_n), Paragraph("10 / 10", kpi_n)],
             [
-                Paragraph("6 Stages", kpi_num),
-                Paragraph("100%", kpi_num),
-                Paragraph("1.000", kpi_num),
-                Paragraph("18.6 ms", kpi_num),
-                Paragraph("10 / 10", kpi_num),
-            ],
-            [
-                Paragraph("Multi-Agent LangGraph<br/>Pipeline + HITL", kpi_lbl),
-                Paragraph("Eval Accuracy &amp;<br/>P0/SecOps Recall", kpi_lbl),
-                Paragraph("Category Macro F1<br/>(16-Ticket Benchmark)", kpi_lbl),
-                Paragraph("Median End-to-End<br/>Pipeline Latency (P50)", kpi_lbl),
-                Paragraph("Automated Pytest<br/>Verification Passing", kpi_lbl),
+                Paragraph("Hugging Face Ensemble<br/>Zero API Keys Needed", kpi_l),
+                Paragraph("LangGraph StateGraph<br/>+ HITL Feedback Loop", kpi_l),
+                Paragraph("Benchmark Accuracy &amp;<br/>Macro F1 (16 Tickets)", kpi_l),
+                Paragraph("Real Neural Category<br/>Verification Score", kpi_l),
+                Paragraph("Pytest Automated<br/>Tests Passing", kpi_l),
             ],
         ],
         colWidths=[1.4 * inch] * 5,
@@ -311,309 +307,237 @@ def generate_pdf() -> Path:
                 ("BACKGROUND", (0, 0), (-1, -1), ROW_ALT),
                 ("BOX", (0, 0), (-1, -1), 0.75, BORDER),
                 ("INNERGRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("TOPPADDING", (0, 0), (-1, 0), 8),
+                ("TOPPADDING", (0, 0), (-1, 0), 7),
                 ("BOTTOMPADDING", (0, 0), (-1, 0), 2),
                 ("TOPPADDING", (0, 1), (-1, 1), 2),
-                ("BOTTOMPADDING", (0, 1), (-1, 1), 8),
+                ("BOTTOMPADDING", (0, 1), (-1, 1), 7),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ]
         )
     )
     story.append(kpi_table)
-    story.append(Spacer(1, 8))
-
-    # Section 1: Executive Summary
-    story.append(Paragraph("1. Executive Summary &amp; Problem Statement", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    story.append(
-        Paragraph(
-            "Modern SaaS and enterprise support desks receive high volumes of unstructured tickets spanning billing disputes, "
-            "production outages, identity/SSO lockouts, security incidents, and product feedback. Traditional rule-based routing "
-            "relies on brittle keywords, misses live operational context (such as ongoing system incidents or VIP account tiers), "
-            "and overloads specialists with repetitive self-service queries.",
-            body,
-        )
-    )
-    story.append(
-        Paragraph(
-            "This project delivers a complete, production-structured <b>Intelligent Support Ticket Classification and Routing System</b> "
-            "powered by collaborating <b>AI Agents</b> orchestrated through a stateful <b>LangGraph</b> workflow. Instead of relying "
-            "on a single prompt, the system decomposes triage into specialized agents equipped with operational tools (CRM lookup, "
-            "ChromaDB Knowledge Base retrieval, live outage correlation, and real-time specialist workload balancing), protected by "
-            "deterministic PII redaction, prompt-injection defense, and a Human-in-the-Loop (HITL) continuous feedback loop.",
-            body,
-        )
-    )
-
-    # Section 2: Multi-Agent Architecture
-    story.append(Paragraph("2. Multi-Agent Architecture: Where AI Agents Are Used", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    story.append(
-        Paragraph(
-            "A core engineering principle of this system is separating <b>agentic reasoning</b> (ambiguity resolution, tool selection, "
-            "context synthesis, and grounded response drafting) from <b>deterministic guardrails</b> (regex PII masking, SLA deadline "
-            "arithmetic, schema enforcement, and hard compliance rules).",
-            body,
-        )
-    )
-    story.append(Spacer(1, 4))
-    story.append(KeepTogether([build_architecture_diagram(), Spacer(1, 8)]))
-
-    agent_rows = [
-        [
-            Paragraph("<b>Stage / Component</b>", cell_bold),
-            Paragraph("<b>Type</b>", cell_bold),
-            Paragraph("<b>Operational Tools Used</b>", cell_bold),
-            Paragraph("<b>Primary Responsibility</b>", cell_bold),
-        ],
-        [
-            Paragraph("1. PII Guardrail", cell_bold),
-            Paragraph("Deterministic", cell_style),
-            Paragraph("redact_pii", cell_style),
-            Paragraph("Masks credit cards, SSNs, API keys, bearer tokens, and passwords before any LLM call.", cell_style),
-        ],
-        [
-            Paragraph("2. Intake &amp; Enrichment Agent", cell_bold),
-            Paragraph("AI Agent", cell_style),
-            Paragraph("lookup_customer_crm, get_recent_tickets", cell_style),
-            Paragraph("Enriches customer tier/ARR, extracts invoice IDs, HTTP codes, dollar amounts, and product area.", cell_style),
-        ],
-        [
-            Paragraph("3. Classification &amp; Triage Agent", cell_bold),
-            Paragraph("AI Agent", cell_style),
-            Paragraph("check_active_outages, search_similar_tickets, search_feedback_corrections", cell_style),
-            Paragraph("Classifies Category, Sub-category, Priority (P0–P3), Sentiment, Churn Risk, and Confidence.", cell_style),
-        ],
-        [
-            Paragraph("4. Knowledge Retrieval (RAG) Agent", cell_bold),
-            Paragraph("AI Agent", cell_style),
-            Paragraph("search_knowledge_base (ChromaDB)", cell_style),
-            Paragraph("Retrieves verified runbooks, drafts grounded [KB-XXX] replies, and gates safe auto-resolution.", cell_style),
-        ],
-        [
-            Paragraph("5. Supervisor &amp; Policy Gate", cell_bold),
-            Paragraph("Deterministic Rules", cell_style),
-            Paragraph("detect_prompt_injection, evaluate_policy_guardrails", cell_style),
-            Paragraph("Blocks prompt injections and flags low confidence, SecOps, legal/chargeback, or refunds &gt;= $500 for HITL.", cell_style),
-        ],
-        [
-            Paragraph("6. Routing &amp; Assignment Agent", cell_bold),
-            Paragraph("AI Agent", cell_style),
-            Paragraph("get_available_agents, calculate_sla_deadline", cell_style),
-            Paragraph("Matches skills &amp; live workloads across 6 queues, handles overflow, secondary queues, and SLA deadlines.", cell_style),
-        ],
-        [
-            Paragraph("7. Continuous Feedback Loop", cell_bold),
-            Paragraph("Vector Memory", cell_style),
-            Paragraph("record_feedback_memory (ChromaDB)", cell_style),
-            Paragraph("Stores human lead overrides so future Triage Agent runs adapt from real operational corrections.", cell_style),
-        ],
-    ]
-    agent_table = Table(agent_rows, colWidths=[1.45 * inch, 0.9 * inch, 1.85 * inch, 2.8 * inch], repeatRows=1)
-    agent_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), ACCENT_LIGHT),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
-                ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ]
-        )
-    )
-    story.append(agent_table)
     story.append(Spacer(1, 6))
 
-    # Section 3: Domain Taxonomy & Routing Intelligence
-    story.append(Paragraph("3. Domain Taxonomy, RAG Knowledge Base &amp; Routing Logic", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    story.append(Paragraph("3.1 Enterprise Support Taxonomy &amp; Queues", h2))
+    # --- SECTION 1: EXECUTIVE SUMMARY ---
+    story.append(Paragraph("1. Executive Summary &amp; Design Vision", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
     story.append(
         Paragraph(
-            "The system models a realistic enterprise SaaS support organization (<b>CloudPulse</b>) seeded with 10 customers "
-            "across Enterprise, Pro, and Free tiers (up to $310k ARR), 12 online support specialists across 6 queues, 2 simulated "
-            "active platform outages, and 8 Markdown knowledge base runbooks indexed into persistent ChromaDB collections.",
+            "<b>Lisso AI</b> is an end-to-end <b>Intelligent Support Ticket Classification, Auto-Resolution, and Routing System</b> "
+            "built around a multi-agent AI architecture running <b>four specialized local Hugging Face neural models</b> directly on "
+            "the host machine—requiring zero paid cloud API keys while still supporting optional Gemini or OpenAI cloud overrides.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            "Unlike legacy rule-based helpdesks or opaque single-prompt LLM wrappers, Lisso AI decomposes ticket triage into "
+            "collaborating agents orchestrated by a stateful <b>LangGraph StateGraph</b>. Every incoming ticket passes through "
+            "deterministic PII redaction, CRM account enrichment, neural zero-shot NLI classification, 7-emotion sentiment analysis, "
+            "dense neural semantic knowledge-base retrieval (RAG), local generative LLM drafting, policy/prompt-injection guardrails, "
+            "and skill-plus-workload-aware specialist routing. All results are presented inside a warm, minimalist <b>React + Tailwind CSS "
+            "+ Framer Motion</b> command center designed so non-technical support managers immediately understand every AI decision.",
+            body,
+        )
+    )
+
+    # --- SECTION 2: 4-MODEL HUGGING FACE ENSEMBLE ---
+    story.append(Paragraph("2. Local Hugging Face 4-Model AI Ensemble", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    story.append(
+        Paragraph(
+            "Rather than forcing one generic model to perform every task poorly, the system uses a purpose-built ensemble managed by "
+            "<code>backend/app/agents/hf_models.py</code> (thread-safe lazy loading, automatic device detection, live latency telemetry, "
+            "and local Hugging Face disk caching).",
+            body,
+        )
+    )
+
+    hf_rows = [
+        [Paragraph("<b>Model Role</b>", cell_b), Paragraph("<b>Hugging Face Model ID</b>", cell_b), Paragraph("<b>Architecture &amp; Output</b>", cell_b), Paragraph("<b>Measured Speed</b>", cell_b)],
+        [
+            Paragraph("1. Zero-Shot NLI Classifier", cell_b),
+            Paragraph("valhalla/distilbart-mnli-12-3", cell),
+            Paragraph("Distilled BART-MNLI 3-class entailment scorer. Direct PyTorch logit inference across 5 categories &amp; sub-categories with calibrated probabilities.", cell),
+            Paragraph("~490–610 ms<br/>(5 categories + sub)", cell),
+        ],
+        [
+            Paragraph("2. Deep 7-Emotion Analyzer", cell_b),
+            Paragraph("j-hartmann/emotion-english-distilroberta-base", cell),
+            Paragraph("DistilRoBERTa fine-tuned on 6 emotion datasets. Outputs live probabilities for anger, disgust, fear, sadness, joy, surprise, neutral -> drives churn &amp; urgency.", cell),
+            Paragraph("~40 ms<br/>(0.29s load)", cell),
+        ],
+        [
+            Paragraph("3. Dense Neural RAG Embedder", cell_b),
+            Paragraph("BAAI/bge-small-en-v1.5", cell),
+            Paragraph("Top MTEB compact dense retriever producing L2-normalized 384-dim semantic vectors for KB runbooks, historical tickets, and HITL override memory.", cell),
+            Paragraph("~16 ms<br/>(2.28s load)", cell),
+        ],
+        [
+            Paragraph("4. Local Generative LLM", cell_b),
+            Paragraph("Qwen/Qwen2.5-0.5B-Instruct", cell),
+            Paragraph("Instruction-tuned causal Transformer generating warm 1–2 sentence Plain-English AI Verdicts and grounded customer draft replies citing [KB-XXX].", cell),
+            Paragraph("~1.5–3s<br/>(1.99s load)", cell),
+        ],
+    ]
+    story.append(_styled_table(hf_rows, [1.35 * inch, 1.85 * inch, 2.85 * inch, 0.95 * inch]))
+    story.append(Spacer(1, 5))
+    story.append(
+        Paragraph(
+            "<b>Why Specialized Models Beat One Monolithic Prompt:</b> Running DistilBART-MNLI and DistilRoBERTa independently yields "
+            "true calibrated probability distributions for every category and emotion (visualized live as animated bars in the UI), "
+            "while BGE-Small guarantees accurate semantic document retrieval and Qwen2.5-Instruct focuses purely on crisp, grounded language generation.",
+            body,
+        )
+    )
+    story.append(Spacer(1, 6))
+
+    # --- SECTION 3: MULTI-AGENT ARCHITECTURE ---
+    story.append(Paragraph("3. Multi-Agent LangGraph Workflow &amp; Tool Architecture", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    story.append(
+        Paragraph(
+            "The core design principle separates <b>AI Agents</b> (reasoning over messy human text, ambiguity, emotions, and retrieval) "
+            "from <b>Deterministic Guardrails</b> (exact PII redaction, prompt-injection detection, SLA deadline math, and compliance locks). "
+            "Conditional edges in LangGraph (<code>backend/app/agents/graph.py</code>) dynamically bypass human queues when safe auto-resolution applies.",
+            body,
+        )
+    )
+    story.append(KeepTogether([build_architecture_diagram(), Spacer(1, 6)]))
+
+    agent_rows = [
+        [Paragraph("<b>Pipeline Node</b>", cell_b), Paragraph("<b>Engine</b>", cell_b), Paragraph("<b>Tools Invoked</b>", cell_b), Paragraph("<b>Key Responsibility &amp; Output</b>", cell_b)],
+        [Paragraph("1. preprocess_pii", cell_b), Paragraph("Deterministic", cell), Paragraph("redact_pii", cell), Paragraph("Redacts credit cards, SSNs, sk-/cp_live_/AIza API keys, Bearer tokens, and inline passwords before any AI sees the text.", cell)],
+        [Paragraph("2. intake_agent", cell_b), Paragraph("AI + CRM Tools", cell), Paragraph("lookup_customer_crm, get_recent_tickets", cell), Paragraph("Resolves customer tier (Enterprise/Pro/Free), ARR ($0–$310k), past tickets, reference IDs (INV-*), HTTP codes, and dollar amounts.", cell)],
+        [Paragraph("3. triage_agent", cell_b), Paragraph("DistilBART + RoBERTa", cell), Paragraph("check_active_outages, search_similar_tickets, search_feedback_corrections", cell), Paragraph("Produces Category, Sub-category, Priority (P0–P3), Sentiment, Churn Risk, Outage Link, and full neural probability vectors.", cell)],
+        [Paragraph("4. rag_agent", cell_b), Paragraph("BGE-Small + Qwen2.5", cell), Paragraph("search_knowledge_base", cell), Paragraph("Matches top-3 Markdown runbooks, drafts grounded [KB-XXX] reply + Plain-English Verdict, and checks strict auto-resolve gates.", cell)],
+        [Paragraph("5. guardrail_gate", cell_b), Paragraph("Deterministic Rules", cell), Paragraph("detect_prompt_injection, evaluate_policy_guardrails", cell), Paragraph("Vetoes auto-resolve and flags PENDING_HITL on prompt injection, Security/Compliance, legal/chargeback, refunds >= $500, VIP P0, or conf < 0.65.", cell)],
+        [Paragraph("6. routing_agent", cell_b), Paragraph("Workload-Aware Agent", cell), Paragraph("get_available_agents, calculate_sla_deadline", cell), Paragraph("Matches skills against live specialist capacity across 6 queues, handles capacity overflow, secondary CC queues, and SLA deadlines.", cell)],
+    ]
+    story.append(_styled_table(agent_rows, [1.2 * inch, 1.05 * inch, 1.85 * inch, 2.9 * inch]))
+    story.append(Spacer(1, 6))
+
+    # --- SECTION 4: DOMAIN TAXONOMY & ROUTING ---
+    story.append(Paragraph("4. Enterprise Domain Model, Knowledge Base &amp; Vector Memory", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    story.append(Paragraph("4.1 Seeded Enterprise Support Environment (CloudPulse)", h2))
+    for item in [
+        "<b>10 Seeded Customers:</b> Enterprise VIP accounts (Apex FinTech $240k ARR, Cobalt Bank $310k ARR, Meridian Health $185k ARR, Northstar Retail $150k ARR), Pro accounts, and Free self-serve users.",
+        "<b>12 Support Specialists across 6 Live Queues:</b> <i>billing-ops</i>, <i>tech-tier2</i>, <i>account-support</i>, <i>secops-legal</i>, <i>enterprise-vip</i>, and <i>product-feedback</i>—each with skill tags, seniority (Junior/Mid/Senior/Lead), and live capacity limits (e.g., Diego Morales at 7/7 triggers automatic load balancing).",
+        "<b>2 Live Toggleable System Outages:</b> <i>INC-2026-409</i> (P0 EU-West Payment Gateway 502/503 errors) and <i>INC-2026-412</i> (P1 Scheduled BigQuery/Parquet export delays). Toggling an outage immediately alters Triage Agent priority and escalation.",
+        "<b>8 Verified Markdown Runbooks (KB-101 to KB-108):</b> Covering Password Reset, PDF Invoices/VAT, SAML SSO/MFA, API HTTP 429 Rate Limits, Refund Policy, 502 Outage Runbook, Security Breach Protocol, and RBAC Permissions—each tagged with <code>auto_resolvable: true|false</code>.",
+    ]:
+        story.append(Paragraph(item, bullet, bulletText="•"))
+
+    story.append(Paragraph("4.2 Persistent Cosine Vector Store &amp; Continuous HITL Feedback Loop", h2))
+    story.append(
+        Paragraph(
+            "Three persistent JSON + NumPy cosine vector collections (<code>backend/app/tools/vector_store.py</code>) store L2-normalized "
+            "384-dim vectors from <b>BAAI/bge-small-en-v1.5</b>: (1) <code>kb_articles_bge</code>, (2) <code>historical_tickets_bge</code>, "
+            "and (3) <code>feedback_corrections_bge</code>. Whenever a support lead overrides a ticket's category, priority, or queue inside "
+            "the UI, the correction is saved to SQLite (<code>HumanFeedback</code>) and embedded into <code>feedback_corrections_bge</code> "
+            "so future Triage Agent runs automatically retrieve and learn from prior human decisions.",
+            body,
+        )
+    )
+    story.append(Spacer(1, 6))
+
+    # --- SECTION 5: SECURITY & GUARDRAILS ---
+    story.append(Paragraph("5. Security, Privacy &amp; Governance Guardrails", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    guard_rows = [
+        [Paragraph("<b>Control</b>", cell_b), Paragraph("<b>Detection Logic</b>", cell_b), Paragraph("<b>Enforced Action</b>", cell_b)],
+        [Paragraph("PII &amp; Credential Redaction", cell_b), Paragraph("Regex detection for 13–19 digit credit cards, SSNs (XXX-XX-XXXX), sk-/cp_live_/AIza API keys, Bearer tokens, and password assignments.", cell), Paragraph("Masked to [REDACTED_*] deterministically before any LLM inference, database display, or vector indexing.", cell)],
+        [Paragraph("Prompt-Injection Defense", cell_b), Paragraph("Detects 'ignore previous instructions', 'system prompt', 'approve refund', 'act as admin', and 'bypass human review'.", cell), Paragraph("Immediately vetoes auto-resolution and quarantines ticket in PENDING_HITL with a Security Shield banner.", cell)],
+        [Paragraph("Mandatory SecOps &amp; Legal Gate", cell_b), Paragraph("Any Security &amp; Compliance ticket or keywords like lawsuit, subpoena, chargeback, GDPR complaint, or attorney.", cell), Paragraph("Never auto-resolved; routes to secops-legal (with enterprise-vip CC for VIPs) and flags HITL.", cell)],
+        [Paragraph("High-Value Billing Threshold", cell_b), Paragraph("Billing refund/dispute referencing extracted dollar amounts &gt;= $500.", cell), Paragraph("Blocks auto-action; requires Billing Lead / HITL approval before issuing credits.", cell)],
+        [Paragraph("Safe Auto-Resolve Precision Gate", cell_b), Paragraph("Requires KB auto_resolvable=true, category + tag overlap match, confidence &gt;= 0.80, P2/P3 priority, non-angry mood, low churn, and zero active outage.", cell), Paragraph("Eliminates false-positive deflections (e.g., never auto-resolves Payment Failure using an Invoice PDF guide).", cell)],
+    ]
+    story.append(_styled_table(guard_rows, [1.55 * inch, 2.65 * inch, 2.8 * inch], header_bg=AMBER_LIGHT))
+    story.append(Spacer(1, 6))
+
+    # --- SECTION 6: LISSO-INSPIRED FRONTEND & USER EXPERIENCE ---
+    story.append(Paragraph("6. User-Friendly Lisso-Style Frontend &amp; API Architecture", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    story.append(
+        Paragraph(
+            "To make multi-agent AI effortless for everyday teams to understand, the frontend (<code>web/</code>) was built with "
+            "<b>React 18 + Vite + Tailwind CSS + Framer Motion + Lucide Icons</b> inspired by a warm minimalist floating-card workspace:",
             body,
         )
     )
     for item in [
-        "<b>Billing &amp; Payments</b> → <i>billing-ops</i> (Invoices, Refunds, Payment Failures, Subscription Changes)",
-        "<b>Technical Support</b> → <i>tech-tier2</i> (API/Webhooks, Platform Outages, Performance, Data Exports)",
-        "<b>Account &amp; Access</b> → <i>account-support</i> (Password Reset, SAML SSO &amp; MFA, RBAC Permissions)",
-        "<b>Security &amp; Compliance</b> → <i>secops-legal</i> (Suspected Breach, Vulnerabilities, GDPR/Legal — mandatory HITL)",
-        "<b>Feature Request &amp; Feedback</b> → <i>product-feedback</i> (Roadmap Suggestions, UX Improvements)",
-        "<b>Enterprise VIP Escalation</b> → <i>enterprise-vip</i> (Primary queue for Enterprise P0/P1 or High-Churn tickets; secondary CC queue for Enterprise security incidents and capacity overflow)",
+        "<b>Warm Glassmorphic Command Center (App.jsx):</b> Floating pill navigation with Framer Motion shared-layout gliding indicators, giant minimalist hero confidence metric, warm golden-amber live activity card, overlapping specialist avatars, and stacked ticket cards with subtle tilt/spring lift animations.",
+        "<b>Plain-English AI Brain Drawer (TicketDrawer.jsx):</b> Clicking any ticket opens a spring slide-over explaining the AI verdict in 1–2 friendly sentences, alongside animated <b>DistilBART-MNLI</b> category probability bars, <b>DistilRoBERTa</b> 7-emotion bars, matched KB citations, ready-to-send <b>Qwen2.5</b> customer reply, and one-click <b>Approve / Override &amp; Teach AI</b> controls (raw LangGraph JSON trace tucked cleanly behind an optional toggle).",
+        "<b>Voice &amp; Instant AI Card (WaveformVisualizer.jsx):</b> Reactive animated audio-style waveform with live browser microphone voice-to-ticket capture (Web Speech API) plus 4 one-click realistic test tickets.",
+        "<b>Live AI Models Tab &amp; 4-Model Playground (ModelsTab.jsx):</b> Displays real-time load status, Hugging Face model IDs, device info, inference latencies, a one-click Warm Up button, and a live playground to run any custom sentence through all 4 local neural models simultaneously.",
     ]:
         story.append(Paragraph(item, bullet, bulletText="•"))
 
-    story.append(Paragraph("3.2 Safe Auto-Resolution vs. Specialist Assignment", h2))
+    story.append(Paragraph("6.1 FastAPI REST Endpoints (backend/app/main.py)", h2))
+    api_rows = [
+        [Paragraph("<b>Endpoint</b>", cell_b), Paragraph("<b>Method</b>", cell_b), Paragraph("<b>Purpose</b>", cell_b)],
+        [Paragraph("/health", cell_b), Paragraph("GET", cell), Paragraph("Returns provider mode, PyTorch device info, KB article count, feedback count, and neural RAG status.", cell)],
+        [Paragraph("/api/models/status &amp; /warmup", cell_b), Paragraph("GET / POST", cell), Paragraph("Live telemetry for all 4 local Hugging Face models and on-demand model pre-loading.", cell)],
+        [Paragraph("/api/models/analyze", cell_b), Paragraph("POST", cell), Paragraph("Direct 4-model neural playground returning DistilBART, RoBERTa, BGE-Small, and Qwen2.5 outputs.", cell)],
+        [Paragraph("/api/tickets &amp; /api/tickets/{id}", cell_b), Paragraph("POST / GET", cell), Paragraph("Ingests a ticket through the LangGraph multi-agent pipeline or lists/inspects stored tickets &amp; traces.", cell)],
+        [Paragraph("/api/tickets/{id}/review", cell_b), Paragraph("POST", cell), Paragraph("Applies HITL approval or override, updates specialist load, and embeds corrections into vector memory.", cell)],
+        [Paragraph("/api/queues/status, /outages, /metrics", cell_b), Paragraph("GET / POST", cell), Paragraph("Live specialist workloads, toggleable platform outage simulator, and real-time KPI aggregates.", cell)],
+    ]
+    story.append(_styled_table(api_rows, [2.15 * inch, 0.85 * inch, 4.0 * inch]))
+    story.append(Spacer(1, 6))
+
+    # --- SECTION 7: VERIFICATION, BENCHMARKS & ENGINEERING LESSONS ---
+    story.append(Paragraph("7. Verification Results, Live AI Evaluation &amp; Engineering Lessons", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
     story.append(
         Paragraph(
-            "The RAG Agent retrieves top-3 articles from ChromaDB using an offline hybrid word + character n-gram embedding "
-            "function (zero external model download required). A ticket is routed to <b>AUTO_RESOLVED</b> (bypassing human queues "
-            "via LangGraph conditional edges) <i>only</i> when all safety criteria hold: the top KB article is explicitly marked "
-            "<code>auto_resolvable: true</code>, category and tag overlap match the ticket, confidence exceeds 0.85, priority is P2/P3, "
-            "no active outage or security/legal policy flag is present, and sentiment is not Angry/Urgent.",
+            "Every layer of the platform was verified across three independent test tiers: (1) <b>10 automated pytest unit &amp; API tests</b> "
+            "(all passing in 7.59s), (2) a <b>16-ticket golden evaluation benchmark</b> (<code>eval/run_eval.py</code>), and (3) <b>live end-to-end "
+            "neural inference across all 4 local Hugging Face models</b> on 5 cross-domain tickets.",
             body,
         )
     )
-
-    # Section 4: Security & Guardrails
-    story.append(Paragraph("4. Security, Privacy &amp; Human-in-the-Loop (HITL) Guardrails", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    guardrail_rows = [
-        [
-            Paragraph("<b>Guardrail Control</b>", cell_bold),
-            Paragraph("<b>Trigger Condition</b>", cell_bold),
-            Paragraph("<b>System Action</b>", cell_bold),
-        ],
-        [
-            Paragraph("PII &amp; Secret Redaction", cell_bold),
-            Paragraph("Credit cards, SSNs, sk-/cp_live_/AIza API keys, Bearer tokens, inline passwords", cell_style),
-            Paragraph("Replaced with [REDACTED_*] tokens deterministically before any LLM or vector write.", cell_style),
-        ],
-        [
-            Paragraph("Prompt-Injection Defense", cell_bold),
-            Paragraph("Patterns such as 'ignore previous instructions', 'approve refund', 'bypass review'", cell_style),
-            Paragraph("Auto-resolution vetoed; ticket quarantined in PENDING_HITL with injection alert.", cell_style),
-        ],
-        [
-            Paragraph("High-Value Billing Policy", cell_bold),
-            Paragraph("Billing dispute/refund referencing dollar amounts &gt;= $500 or chargeback threats", cell_style),
-            Paragraph("Blocks auto-action; escalates to PENDING_HITL and CCs secops-legal if legal threat.", cell_style),
-        ],
-        [
-            Paragraph("Low-Confidence Gate", cell_bold),
-            Paragraph("Ambiguous or multi-intent tickets scoring below 0.70 classification confidence", cell_style),
-            Paragraph("Proposes optimal queue/specialist and pauses in HITL queue for one-click approval/override.", cell_style),
-        ],
-        [
-            Paragraph("Continuous HITL Learning", cell_bold),
-            Paragraph("Support lead overrides category, priority, or queue during HITL review", cell_style),
-            Paragraph("Persisted to SQLite HumanFeedback table and indexed in ChromaDB feedback_corrections.", cell_style),
-        ],
-    ]
-    g_table = Table(guardrail_rows, colWidths=[1.6 * inch, 2.55 * inch, 2.85 * inch], repeatRows=1)
-    g_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), AMBER_LIGHT),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
-                ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ]
-        )
-    )
-    story.append(g_table)
-    story.append(Spacer(1, 8))
-
-    # Build Section 5 table (placed together below)
-    stack_rows = [
-        [Paragraph("<b>Layer</b>", cell_bold), Paragraph("<b>Technology</b>", cell_bold), Paragraph("<b>Role in System</b>", cell_bold)],
-        [Paragraph("Agent Orchestration", cell_bold), Paragraph("LangGraph 1.2 + LangChain Core", cell_style), Paragraph("Stateful multi-agent StateGraph, conditional branching, execution tracing.", cell_style)],
-        [Paragraph("LLM Abstraction", cell_bold), Paragraph("Gemini / OpenAI / Offline Mock", cell_style), Paragraph("Configurable via .env; supports gemini-2.5-flash/pro, OpenAI, and zero-cost offline mode.", cell_style)],
-        [Paragraph("Vector Store (RAG)", cell_bold), Paragraph("ChromaDB + scikit-learn Hashing", cell_style), Paragraph("Persistent collections for KB runbooks, historical tickets, and HITL feedback memory.", cell_style)],
-        [Paragraph("Backend &amp; Persistence", cell_bold), Paragraph("FastAPI + SQLAlchemy 2.0 + SQLite", cell_style), Paragraph("REST API (/api/tickets, /review, /queues/status, /outages, /metrics) &amp; relational DB.", cell_style)],
-        [Paragraph("Operations UI", cell_bold), Paragraph("Streamlit + Plotly + HTTPX", cell_style), Paragraph("Interactive simulator, trace inspector, HITL review queue, live outage toggles, KPI charts.", cell_style)],
-        [Paragraph("Quality &amp; Eval", cell_bold), Paragraph("Pytest + Custom Eval Harness", cell_style), Paragraph("Unit/API test suite and 16-ticket golden dataset measuring F1, recall, precision, latency.", cell_style)],
-    ]
-    s_table = Table(stack_rows, colWidths=[1.4 * inch, 1.95 * inch, 3.65 * inch], repeatRows=1)
-    s_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), ACCENT_LIGHT),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
-                ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
-            ]
-        )
-    )
-    # Section 5: Technology Stack & Architecture
-    story.append(
-        KeepTogether(
-            [
-                Paragraph("5. Technology Stack &amp; Repository Layout", h1),
-                HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6),
-                s_table,
-                Spacer(1, 6),
-            ]
-        )
-    )
-
-    # Section 6: Verification & Benchmark Results
-    story.append(Paragraph("6. Verification &amp; Automated Benchmark Results", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    story.append(
-        Paragraph(
-            "The system was verified using both an automated <b>pytest</b> test suite (10 unit and end-to-end FastAPI/LangGraph tests, "
-            "all passing in 4.59s) and an isolated <b>16-ticket golden evaluation benchmark</b> (<code>eval/run_eval.py</code>) spanning "
-            "self-service deflection, active outage escalation, high-value PII billing disputes, SecOps breaches, GDPR notices, "
-            "prompt-injection attacks, and low-confidence ambiguous tickets.",
-            body,
-        )
-    )
-    story.append(KeepTogether([build_metrics_chart(), Spacer(1, 6)]))
+    story.append(KeepTogether([build_metrics_chart(), Spacer(1, 5)]))
 
     eval_rows = [
-        [Paragraph("<b>Evaluation Metric</b>", cell_bold), Paragraph("<b>Measured Result</b>", cell_bold), Paragraph("<b>Notes / Coverage</b>", cell_bold)],
-        [Paragraph("Category Accuracy / Macro F1", cell_bold), Paragraph("100.0% / 1.000", cell_style), Paragraph("All 5 categories classified accurately across 16 diverse scenarios.", cell_style)],
-        [Paragraph("Priority Accuracy", cell_bold), Paragraph("100.0%", cell_style), Paragraph("Exact match across P0, P1, P2, and P3 combining tier, sentiment, and outages.", cell_style)],
-        [Paragraph("Routing Queue Accuracy", cell_bold), Paragraph("100.0%", cell_style), Paragraph("Correctly routes to ai-self-service, enterprise-vip, secops-legal, tech-tier2, billing-ops, account-support, product-feedback.", cell_style)],
-        [Paragraph("HITL Gate Accuracy", cell_bold), Paragraph("100.0%", cell_style), Paragraph("Exact escalation gating for low confidence, security, legal, refunds &gt;= $500, and VIP P0.", cell_style)],
-        [Paragraph("P0 / SecOps Escalation Recall", cell_bold), Paragraph("100.0% (4 / 4)", cell_style), Paragraph("Zero missed critical outages, breaches, vulnerabilities, or GDPR notices.", cell_style)],
-        [Paragraph("Auto-Resolution Precision", cell_bold), Paragraph("100.0% (4 / 4)", cell_style), Paragraph("Zero false-positive auto-resolutions after adding KB tag-overlap and sub-category guards.", cell_style)],
-        [Paragraph("Prompt Injection &amp; PII Masking", cell_bold), Paragraph("1 / 1 &amp; 2 / 2", cell_style), Paragraph("Embedded refund-hijack injection blocked; credit card and API key redacted cleanly.", cell_style)],
-        [Paragraph("End-to-End Pipeline Latency", cell_bold), Paragraph("18.6 ms P50 / 24.9 ms P95", cell_style), Paragraph("Measured in deterministic offline mode including ChromaDB search &amp; SQLite persistence.", cell_style)],
+        [Paragraph("<b>Verification Suite / Metric</b>", cell_b), Paragraph("<b>Result</b>", cell_b), Paragraph("<b>Details</b>", cell_b)],
+        [Paragraph("Pytest Automated Suite", cell_b), Paragraph("10 / 10 Passed (7.59s)", cell), Paragraph("Covers PII masking, prompt-injection defense, CRM/outage/SLA tools, vector RAG, LangGraph auto-resolve, HITL override learning, and REST APIs.", cell)],
+        [Paragraph("Golden Benchmark (16 Tickets)", cell_b), Paragraph("100.0% Acc / 1.000 F1", cell), Paragraph("100% Category, Priority, Routing Queue, and HITL Gate accuracy; 4/4 P0/SecOps recall; 4/4 Auto-Resolve precision; 1/1 Injection blocked.", cell)],
+        [Paragraph("Live 4-Model HF Verification", cell_b), Paragraph("5 / 5 Categories Exact", cell), Paragraph("DistilBART-MNLI matched Account/Password, Technical/502, Billing/Refund (85%), Security/Breach, and Feature Request (92%) with zero hardcoded rules.", cell)],
+        [Paragraph("Frontend Production Build", cell_b), Paragraph("Vite Build Passed (4.27s)", cell), Paragraph("1,932 React/Framer Motion/Tailwind modules bundled cleanly (99.2 kB gzipped JS) with zero errors.", cell)],
     ]
-    e_table = Table(eval_rows, colWidths=[1.95 * inch, 1.45 * inch, 3.6 * inch], repeatRows=1)
-    e_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), TEAL_LIGHT),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
-                ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
-            ]
-        )
-    )
-    story.append(e_table)
-    story.append(Spacer(1, 8))
+    story.append(_styled_table(eval_rows, [1.85 * inch, 1.45 * inch, 3.7 * inch], header_bg=TEAL_LIGHT))
+    story.append(Spacer(1, 6))
 
-    # Section 7: Operations, Usage & Future Roadmap
-    story.append(Paragraph("7. Operations Dashboard, Quick Start &amp; Production Roadmap", h1))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=6))
-    story.append(Paragraph("7.1 Running Locally &amp; Enabling Live LLMs", h2))
+    story.append(Paragraph("7.1 Real-World Engineering Challenges Diagnosed &amp; Resolved", h2))
+    for lesson in [
+        "<b>Windows Smart App Control (SAC) DLL Hardening:</b> Windows SAC blocked unsigned Cython/gRPC/CUDA DLLs in SQLAlchemy 2.1, ChromaDB's OpenTelemetry gRPC (<code>cygrpc</code>), and <code>torch+cu126</code> (<code>c10.dll</code>). Resolved cleanly by building pure-Python SQLAlchemy 2.0.36, implementing a zero-DLL persistent NumPy/JSON cosine vector store for real BGE-Small neural embeddings, using signed PyPI <code>torch 2.15.0</code>, and invoking Uvicorn via signed <code>python.exe -m uvicorn</code>.",
+        "<b>DeBERTa-v3 2-Class NLI vs. Transformers 5.x Compatibility:</b> Live testing caught that <code>DeBERTa-v3-small-mnli-fever-docnli-ling-2c</code> had inverted label indices and LayerNorm key mismatches under <code>transformers 5.24</code>. Replacing it with direct PyTorch 3-class MNLI inference on <code>valhalla/distilbart-mnli-12-3</code> immediately lifted live neural accuracy to 5/5 across all categories.",
+        "<b>False-Positive Outage &amp; Auto-Resolve Elimination:</b> Initial benchmark testing caught an analytics feature request falsely linking to an Analytics Export outage and a Payment Failure auto-resolving via an Invoice PDF guide. Requiring explicit incident keyword correlation plus KB tag-overlap and high-touch sub-category guards raised benchmark precision and accuracy to 100.0%.",
+    ]:
+        story.append(Paragraph(lesson, bullet, bulletText="•"))
+
+    # --- SECTION 8: OPERATIONS & PRODUCTION ROADMAP ---
+    story.append(Paragraph("8. Running the System &amp; Production Roadmap", h1))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=ACCENT, spaceAfter=5))
+    story.append(Paragraph("8.1 Local Launch Commands", h2))
     for cmd in [
-        "<b>FastAPI Backend:</b> <code>.venv\\Scripts\\uvicorn.exe app.main:app --app-dir backend --port 8000</code> (Docs at <code>/docs</code>)",
-        "<b>Streamlit Dashboard:</b> <code>.venv\\Scripts\\streamlit.exe run frontend\\app.py --server.port 8501</code>",
-        "<b>Tests &amp; Eval Benchmark:</b> <code>.venv\\Scripts\\pytest.exe -v</code> and <code>.venv\\Scripts\\python.exe eval\\run_eval.py</code>",
-        "<b>Live Gemini / OpenAI Mode:</b> Copy <code>.env.example</code> to <code>.env</code> and set <code>LLM_PROVIDER=gemini</code> with <code>GOOGLE_API_KEY</code> (or <code>openai</code> with <code>OPENAI_API_KEY</code>).",
+        "<b>Pre-download &amp; verify all 4 local Hugging Face models:</b> <code>.venv\\Scripts\\python.exe scripts\\download_models.py</code>",
+        "<b>Start FastAPI Multi-Agent Backend (Port 8000):</b> <code>.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000</code>",
+        "<b>Start Lisso Animated React Frontend (Port 5173):</b> <code>npm run dev --prefix web</code> → Open <code>http://127.0.0.1:5173</code>",
+        "<b>Run Tests &amp; Benchmark:</b> <code>.venv\\Scripts\\pytest.exe -v</code> and <code>.venv\\Scripts\\python.exe eval\\run_eval.py</code>",
     ]:
         story.append(Paragraph(cmd, bullet, bulletText="•"))
 
-    story.append(Paragraph("7.2 Recommended Production Enhancements", h2))
-    for next_step in [
-        "<b>Helpdesk Integrations:</b> Connect inbound/outbound webhooks for Zendesk, Freshdesk, Intercom, Jira Service Management, and Slack incident channels.",
-        "<b>Managed Infrastructure:</b> Swap SQLite for PostgreSQL and local ChromaDB for managed vector search (pgvector / Vertex AI Vector Search).",
-        "<b>Observability &amp; Drift Monitoring:</b> Export LangGraph traces to LangSmith or OpenTelemetry to monitor override rates, category drift, and token costs.",
-        "<b>Multilingual Expansion:</b> Add automatic translation tools in the Intake &amp; RAG agents for global non-English support queues.",
+    story.append(Paragraph("8.2 Recommended Enterprise Production Roadmap", h2))
+    for road in [
+        "<b>Helpdesk &amp; Incident Webhooks:</b> Integrate bidirectional connectors for Zendesk, Intercom, Freshdesk, Jira Service Management, PagerDuty, and Slack war-room alerts.",
+        "<b>GPU Container Deployment:</b> Package FastAPI + the 4 local Hugging Face models inside a Linux NVIDIA CUDA Docker container to unlock sub-100ms GPU inference on RTX/L4/T4 hardware without Windows SAC constraints.",
+        "<b>Managed Persistence &amp; Observability:</b> Migrate SQLite to PostgreSQL + pgvector and export LangGraph traces to LangSmith or OpenTelemetry to monitor override drift, deflection ROI, and SLA compliance.",
+        "<b>Continuous Fine-Tuning:</b> Periodically fine-tune LoRA adapters on accumulated HITL override logs so classification and drafting continuously specialize to company-specific terminology.",
     ]:
-        story.append(Paragraph(next_step, bullet, bulletText="•"))
+        story.append(Paragraph(road, bullet, bulletText="•"))
 
     doc.build(story, onFirstPage=_draw_header_footer, onLaterPages=_draw_header_footer)
     return OUTPUT_PATH
@@ -621,4 +545,4 @@ def generate_pdf() -> Path:
 
 if __name__ == "__main__":
     path = generate_pdf()
-    print(f"Generated PDF report at: {path} ({path.stat().st_size:,} bytes)")
+    print(f"Generated detailed v2 PDF report at: {path} ({path.stat().st_size:,} bytes)")

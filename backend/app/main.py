@@ -3,13 +3,15 @@ import json
 from typing import Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.agents.hf_models import get_hf_hub
 from app.config import get_settings
-from app.db.database import SessionLocal, get_db, init_db
+from app.db.database import SessionLocal, engine, get_db, init_db
 from app.db.models import Customer, SystemOutage, Ticket
 from app.db.seed import seed_database
-from app.schemas.ticket import HumanReviewRequest, TicketCreate, TicketResponse
+from app.schemas.ticket import HumanReviewRequest, ModelAnalyzeRequest, TicketCreate, TicketResponse
 from app.services.ticket_service import (
     apply_human_review,
     compute_metrics,
@@ -17,13 +19,30 @@ from app.services.ticket_service import (
     process_new_ticket,
     ticket_to_response,
 )
+from app.tools.kb_tools import search_knowledge_base
 from app.tools.ops_tools import get_queue_capacity_summary
 from app.tools.vector_store import get_vector_store
+
+
+def _ensure_ticket_columns() -> None:
+    """Safely add newly introduced AI telemetry columns to existing SQLite databases."""
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(tickets)")).fetchall()}
+        additions = [
+            ("category_scores_json", "TEXT DEFAULT '{}'"),
+            ("emotion_scores_json", "TEXT DEFAULT '{}'"),
+            ("plain_english_summary", "TEXT DEFAULT ''"),
+            ("models_used_json", "TEXT DEFAULT '[]'"),
+        ]
+        for col_name, col_def in additions:
+            if cols and col_name not in cols:
+                conn.execute(text(f"ALTER TABLE tickets ADD COLUMN {col_name} {col_def}"))
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    _ensure_ticket_columns()
     db = SessionLocal()
     try:
         seed_database(db)
@@ -34,9 +53,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Intelligent Support Ticket Classification & Routing API",
-    version="1.0.0",
-    description="Multi-agent AI triage, RAG auto-resolution, guardrails, and workload-aware routing system.",
+    title="Lisso AI — Intelligent Support Ticket Classification & Routing API",
+    version="2.0.0",
+    description="Real local 4-model Hugging Face multi-agent triage, neural RAG auto-resolution, guardrails, and workload-aware routing.",
     lifespan=lifespan,
 )
 
@@ -53,11 +72,48 @@ app.add_middleware(
 def health_check() -> dict[str, Any]:
     settings = get_settings()
     vs = get_vector_store()
+    hub = get_hf_hub()
     return {
         "status": "ok",
         "llm_provider": settings.llm_provider,
+        "device": hub.get_device_info(),
         "kb_articles_indexed": vs.kb_collection.count(),
         "feedback_corrections_indexed": vs.feedback_collection.count(),
+        "neural_rag_active": vs.use_neural,
+    }
+
+
+@app.get("/api/models/status")
+def models_status() -> dict[str, Any]:
+    return get_hf_hub().get_status()
+
+
+@app.post("/api/models/warmup")
+def warmup_models() -> dict[str, Any]:
+    return get_hf_hub().warmup_all()
+
+
+@app.post("/api/models/analyze")
+def analyze_with_live_models(payload: ModelAnalyzeRequest) -> dict[str, Any]:
+    """Live 4-model neural playground: run DeBERTa-v3 + DistilRoBERTa + BGE-Small + Qwen2.5 directly on text."""
+    hub = get_hf_hub()
+    if not hub.is_available():
+        raise HTTPException(status_code=503, detail="Local Hugging Face models are not active (LLM_PROVIDER != local_hf)")
+
+    clf = hub.classify_ticket(payload.text)
+    emo = hub.analyze_emotion(payload.text)
+    kb_hits = search_knowledge_base(payload.text, top_k=2)
+    summary = hub.generate_text(
+        system_prompt="Explain in 1-2 short, friendly sentences what this user needs and how urgent it is.",
+        user_prompt=f"Message: {payload.text}\nCategory: {clf['category']} ({clf['sub_category']})\nEmotion: {emo['top_emotion']}",
+        max_new_tokens=80,
+    )
+    return {
+        "device": hub.get_device_info(),
+        "classification": clf,
+        "emotion": emo,
+        "kb_matches": kb_hits,
+        "llm_explanation": summary,
     }
 
 

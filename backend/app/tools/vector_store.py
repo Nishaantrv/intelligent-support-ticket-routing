@@ -1,20 +1,16 @@
+import json
 from pathlib import Path
 from typing import Any
-import chromadb
-from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+import numpy as np
 from sklearn.feature_extraction.text import HashingVectorizer
 
 from app.config import get_settings
 
 
-class OfflineHybridEmbeddingFunction(EmbeddingFunction[Documents]):
-    """
-    Deterministic, zero-network hybrid word + char-ngram embedding function for ChromaDB.
-    Guarantees reliable local & CI execution without downloading external weights.
-    """
+class OfflineHybridEmbedder:
+    """Fast deterministic zero-network embedder for offline unit tests."""
 
     def __init__(self, n_features: int = 512) -> None:
-        self._n_features = n_features
         self._word_vec = HashingVectorizer(
             n_features=n_features // 2,
             ngram_range=(1, 2),
@@ -31,29 +27,94 @@ class OfflineHybridEmbeddingFunction(EmbeddingFunction[Documents]):
             lowercase=True,
         )
 
-    @staticmethod
-    def name() -> str:
-        return "offline_hybrid_hashing_v1"
-
-    def get_config(self) -> dict[str, Any]:
-        return {"n_features": self._n_features}
-
-    @staticmethod
-    def build_from_config(config: dict[str, Any]) -> "OfflineHybridEmbeddingFunction":
-        return OfflineHybridEmbeddingFunction(n_features=int(config.get("n_features", 512)))
-
-    def __call__(self, input: Documents) -> Embeddings:
-        docs = [str(doc or "") for doc in input]
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        docs = [str(doc or "") for doc in texts]
         w_mat = self._word_vec.transform(docs).toarray()
         c_mat = self._char_vec.transform(docs).toarray()
-        embeddings: Embeddings = []
+        out: list[list[float]] = []
         for w_row, c_row in zip(w_mat, c_mat):
-            combined = list((w_row * 0.75).astype(float)) + list((c_row * 0.25).astype(float))
-            norm = sum(x * x for x in combined) ** 0.5
+            vec = np.concatenate([w_row * 0.75, c_row * 0.25]).astype(np.float32)
+            norm = float(np.linalg.norm(vec))
             if norm > 0:
-                combined = [x / norm for x in combined]
-            embeddings.append(combined)
-        return embeddings
+                vec = vec / norm
+            out.append(vec.tolist())
+        return out
+
+
+class NeuralBGEEmbedder:
+    """Real 384-dim dense neural semantic embedder powered by local BAAI/bge-small-en-v1.5."""
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        from app.agents.hf_models import get_hf_hub
+
+        return get_hf_hub().embed_texts([str(t or "") for t in texts])
+
+
+class PersistentCosineCollection:
+    """
+    Lightweight, zero-DLL persistent cosine vector collection backed by JSON + NumPy.
+    Immune to Windows Smart App Control DLL blocks and file-lock cleanup issues,
+    while running exact cosine similarity over real BAAI/bge-small-en-v1.5 neural vectors.
+    """
+
+    def __init__(self, file_path: Path, embedder: OfflineHybridEmbedder | NeuralBGEEmbedder) -> None:
+        self.file_path = file_path
+        self.embedder = embedder
+        self._items: dict[str, dict[str, Any]] = {}
+        self._load()
+
+    def _load(self) -> None:
+        if self.file_path.exists():
+            try:
+                self._items = json.loads(self.file_path.read_text(encoding="utf-8"))
+            except Exception:
+                self._items = {}
+
+    def _save(self) -> None:
+        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+        self.file_path.write_text(json.dumps(self._items), encoding="utf-8")
+
+    def count(self) -> int:
+        return len(self._items)
+
+    def upsert(self, *, ids: list[str], documents: list[str], metadatas: list[dict[str, Any]]) -> None:
+        if not ids:
+            return
+        embeddings = self.embedder.embed(documents)
+        for item_id, doc, meta, emb in zip(ids, documents, metadatas, embeddings):
+            self._items[item_id] = {
+                "id": item_id,
+                "document": doc,
+                "metadata": meta,
+                "embedding": emb,
+            }
+        self._save()
+
+    def query(self, *, query_texts: list[str], n_results: int = 3) -> dict[str, Any]:
+        if not self._items or not query_texts:
+            return {"ids": [[]], "documents": [[]], "metadatas": [[]], "distances": [[]]}
+
+        q_vec = np.asarray(self.embedder.embed([query_texts[0]])[0], dtype=np.float32)
+        q_norm = float(np.linalg.norm(q_vec))
+        if q_norm > 0:
+            q_vec = q_vec / q_norm
+
+        entries = list(self._items.values())
+        mat = np.asarray([e["embedding"] for e in entries], dtype=np.float32)
+        norms = np.linalg.norm(mat, axis=1, keepdims=True)
+        norms = np.where(norms == 0, 1.0, norms)
+        mat = mat / norms
+
+        sims = mat @ q_vec
+        top_k = min(n_results, len(entries))
+        top_idx = np.argsort(-sims)[:top_k]
+
+        return {
+            "ids": [[entries[i]["id"] for i in top_idx]],
+            "documents": [[entries[i]["document"] for i in top_idx]],
+            "metadatas": [[entries[i]["metadata"] for i in top_idx]],
+            "distances": [[float(1.0 - float(sims[i])) for i in top_idx]],
+        }
 
 
 def parse_kb_markdown(file_path: Path) -> dict[str, Any]:
@@ -92,28 +153,36 @@ def parse_kb_markdown(file_path: Path) -> dict[str, Any]:
 
 
 class VectorStoreManager:
-    def __init__(self, persist_dir: str | None = None, kb_dir: str | None = None) -> None:
+    def __init__(
+        self,
+        persist_dir: str | None = None,
+        kb_dir: str | None = None,
+        use_neural_embeddings: bool | None = None,
+    ) -> None:
         settings = get_settings()
         self.persist_dir = Path(persist_dir or settings.chroma_persist_dir)
         self.kb_dir = Path(kb_dir or settings.kb_articles_dir)
         self.persist_dir.mkdir(parents=True, exist_ok=True)
-        self.embedding_fn = OfflineHybridEmbeddingFunction(n_features=512)
-        self.client = chromadb.PersistentClient(path=str(self.persist_dir))
 
-        self.kb_collection = self.client.get_or_create_collection(
-            name="kb_articles",
-            embedding_function=self.embedding_fn,
-            metadata={"hnsw:space": "cosine"},
+        if use_neural_embeddings is None:
+            from app.agents.hf_models import get_hf_hub
+
+            use_neural_embeddings = get_hf_hub().is_available()
+
+        self.use_neural = bool(use_neural_embeddings)
+        embedder: OfflineHybridEmbedder | NeuralBGEEmbedder = (
+            NeuralBGEEmbedder() if self.use_neural else OfflineHybridEmbedder(n_features=512)
         )
-        self.tickets_collection = self.client.get_or_create_collection(
-            name="historical_tickets",
-            embedding_function=self.embedding_fn,
-            metadata={"hnsw:space": "cosine"},
+        suffix = "_bge" if self.use_neural else "_offline"
+
+        self.kb_collection = PersistentCosineCollection(
+            self.persist_dir / f"kb_articles{suffix}.json", embedder
         )
-        self.feedback_collection = self.client.get_or_create_collection(
-            name="feedback_corrections",
-            embedding_function=self.embedding_fn,
-            metadata={"hnsw:space": "cosine"},
+        self.tickets_collection = PersistentCosineCollection(
+            self.persist_dir / f"historical_tickets{suffix}.json", embedder
+        )
+        self.feedback_collection = PersistentCosineCollection(
+            self.persist_dir / f"feedback_corrections{suffix}.json", embedder
         )
 
     def index_kb_articles(self) -> int:
@@ -254,7 +323,7 @@ class VectorStoreManager:
         hits: list[dict[str, Any]] = []
         for idx in range(len(res["ids"][0])):
             similarity = max(0.0, min(1.0, 1.0 - float(res["distances"][0][idx])))
-            if similarity < 0.25:
+            if similarity < 0.35:
                 continue
             meta = res["metadatas"][0][idx]
             hits.append(

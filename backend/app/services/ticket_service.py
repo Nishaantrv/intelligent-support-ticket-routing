@@ -31,6 +31,10 @@ def ticket_to_response(row: Ticket) -> TicketResponse:
         churn_risk=row.churn_risk,
         confidence=row.confidence,
         outage_linked=row.outage_linked,
+        category_scores=json.loads(row.category_scores_json or "{}"),
+        emotion_scores=json.loads(row.emotion_scores_json or "{}"),
+        plain_english_summary=row.plain_english_summary or "",
+        models_used=json.loads(row.models_used_json or "[]"),
         can_auto_resolve=row.can_auto_resolve,
         draft_response=row.draft_response,
         internal_agent_brief=row.internal_agent_brief,
@@ -79,7 +83,8 @@ def process_new_ticket(db: Session, payload: TicketCreate) -> TicketResponse:
     routing = final_state["routing"]
     final_status = final_state["final_status"]
 
-    # Increment human specialist workload when actively routed
+    all_models = list(dict.fromkeys([*(triage.get("models_used") or []), *(rag.get("models_used") or [])]))
+
     assigned_agent_id = routing.get("assigned_agent_id")
     if final_status == "ROUTED" and assigned_agent_id:
         agent = db.get(SupportAgent, assigned_agent_id)
@@ -103,6 +108,10 @@ def process_new_ticket(db: Session, payload: TicketCreate) -> TicketResponse:
         churn_risk=triage["churn_risk"],
         confidence=float(triage["confidence"]),
         outage_linked=bool(triage.get("outage_linked", False)),
+        category_scores_json=json.dumps(triage.get("category_scores", {})),
+        emotion_scores_json=json.dumps(triage.get("emotion_scores", {})),
+        plain_english_summary=rag.get("plain_english_summary", ""),
+        models_used_json=json.dumps(all_models),
         can_auto_resolve=bool(rag.get("can_auto_resolve", False)),
         draft_response=rag.get("draft_response", ""),
         internal_agent_brief=rag.get("internal_agent_brief", ""),
@@ -118,14 +127,13 @@ def process_new_ticket(db: Session, payload: TicketCreate) -> TicketResponse:
         pii_redacted_count=int(final_state.get("pii_redacted_count", 0)),
         prompt_injection_detected=bool(guardrails.get("prompt_injection_detected", False)),
         processing_time_ms=total_ms,
-        llm_provider_used=final_state.get("llm_provider_used", "mock"),
+        llm_provider_used=final_state.get("llm_provider_used", "local_hf"),
         trace_json=json.dumps(final_state.get("trace", [])),
     )
     db.add(ticket_row)
     db.commit()
     db.refresh(ticket_row)
 
-    # Index redacted ticket into ChromaDB for future similar-ticket lookups
     get_vector_store().index_ticket(
         ticket_id=ticket_row.id,
         subject=ticket_row.subject,
@@ -139,7 +147,6 @@ def process_new_ticket(db: Session, payload: TicketCreate) -> TicketResponse:
 
 
 def apply_human_review(db: Session, ticket_id: str, review: HumanReviewRequest) -> TicketResponse | None:
-    """Apply HITL approval or override and write override corrections into vector memory."""
     row = db.get(Ticket, ticket_id)
     if not row:
         return None
@@ -163,7 +170,6 @@ def apply_human_review(db: Session, ticket_id: str, review: HumanReviewRequest) 
                 row.assigned_agent_id = agent.id
                 row.assigned_agent_name = agent.name
 
-    # Transition from PENDING_HITL to active ROUTED and increment specialist workload
     if row.status == "PENDING_HITL" and row.assigned_agent_id:
         agent = db.get(SupportAgent, row.assigned_agent_id)
         if agent:

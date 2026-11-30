@@ -11,7 +11,12 @@ from app.tools import vector_store as vs_module
 
 
 @pytest.fixture()
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    get_settings.cache_clear()
+
     engine = create_engine(f"sqlite:///{(tmp_path / 'api_test.db').as_posix()}", connect_args={"check_same_thread": False})
     Base.metadata.create_all(bind=engine)
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -24,6 +29,7 @@ def client(tmp_path: Path):
     vs_module._vector_store = vs_module.VectorStoreManager(
         persist_dir=str(tmp_path / "chroma_api"),
         kb_dir=str(kb_dir),
+        use_neural_embeddings=False,
     )
     vs_module._vector_store.index_kb_articles()
 
@@ -38,6 +44,7 @@ def client(tmp_path: Path):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    get_settings.cache_clear()
 
 
 def test_auto_resolve_workflow_and_trace(client: TestClient):

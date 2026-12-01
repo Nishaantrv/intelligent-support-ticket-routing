@@ -58,15 +58,21 @@ export default function ModelsTab({ modelStatus, onRefresh }) {
             <Cpu className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold text-stone-900">Local Hugging Face Multi-Model AI Engine</h2>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                 100% Local
               </span>
+              {device.profile && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 uppercase">
+                  {device.profile === 'lite' ? 'Lite 8GB Mode · INT8' : 'Full Mode'}
+                </span>
+              )}
             </div>
             <p className="text-sm text-stone-500 mt-0.5">
               Accelerator: <strong className="text-stone-800">{device.device_label || 'Detecting...'}</strong> · PyTorch{' '}
               {device.torch_version || '—'}
+              {device.process_ram_mb ? ` · App RAM: ${device.process_ram_mb} MB / ${device.ram_total_gb} GB` : ''}
             </p>
           </div>
         </div>

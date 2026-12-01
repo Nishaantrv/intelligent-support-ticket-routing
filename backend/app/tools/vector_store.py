@@ -173,7 +173,12 @@ class VectorStoreManager:
         embedder: OfflineHybridEmbedder | NeuralBGEEmbedder = (
             NeuralBGEEmbedder() if self.use_neural else OfflineHybridEmbedder(n_features=512)
         )
-        suffix = "_bge" if self.use_neural else "_offline"
+        if self.use_neural:
+            from app.agents.hf_models import get_hf_hub
+
+            suffix = f"_{get_hf_hub().get_profile()}"
+        else:
+            suffix = "_offline"
 
         self.kb_collection = PersistentCosineCollection(
             self.persist_dir / f"kb_articles{suffix}.json", embedder

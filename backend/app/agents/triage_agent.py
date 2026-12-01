@@ -155,9 +155,11 @@ def _local_hf_triage(
         outages=outages,
     )
 
+    clf_short = clf_res["model"].split("/")[-1]
+    emo_short = emo_res["model"].split("/")[-1]
     reasons = [
-        f"DistilBART-MNLI neural classifier predicted {category} / {sub_category} ({confidence:.0%} confidence).",
-        f"DistilRoBERTa detected dominant emotion '{emo_res['top_emotion']}' ({emotion_scores.get(emo_res['top_emotion'], 0):.0%}) -> {sentiment}.",
+        f"{clf_short} neural classifier predicted {category} / {sub_category} ({confidence:.0%} confidence).",
+        f"{emo_short} detected dominant emotion '{emo_res['top_emotion']}' ({emotion_scores.get(emo_res['top_emotion'], 0):.0%}) -> {sentiment}.",
     ]
     if outage_linked:
         reasons.append(f"Correlated with active system outage {active_outage_id} ({outages[0]['title']}).")

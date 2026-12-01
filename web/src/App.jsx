@@ -303,8 +303,9 @@ export default function App() {
               <div className="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>
-                  {modelStatus?.device?.device_label || 'Local Hugging Face AI'} ·{' '}
+                  {modelStatus?.device?.profile === 'lite' ? 'Lite 8GB INT8 Mode' : 'Full AI Mode'} ·{' '}
                   <strong>{loadedModelsCount}/4</strong> HF models warm
+                  {modelStatus?.device?.process_ram_mb ? ` · ${Math.round(modelStatus.device.process_ram_mb)} MB RAM` : ''}
                 </span>
               </div>
             </div>
@@ -543,7 +544,11 @@ export default function App() {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-stone-900">4 Hugging Face Models</div>
-                      <div className="text-[11px] text-stone-500">DistilBART · RoBERTa · BGE · Qwen2.5</div>
+                      <div className="text-[11px] text-stone-500">
+                        {modelStatus?.device?.profile === 'lite'
+                          ? 'MiniLM-L6 · RoBERTa INT8 · SmolLM2'
+                          : 'DistilBART · RoBERTa · BGE · Qwen2.5'}
+                      </div>
                     </div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-stone-400" />

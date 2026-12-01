@@ -62,18 +62,29 @@ flowchart TD
 
 ---
 
-## 3. The 4 Real Local Hugging Face AI Models
+## 3. The 4 Real Local Hugging Face AI Models (Auto `Lite 8GB` & `Full` Profiles)
 
-Instead of sending everything to a single opaque prompt, `backend/app/agents/hf_models.py` orchestrates **4 specialized local Hugging Face models** downloaded and cached locally on disk:
+Instead of sending everything to a single opaque prompt, `backend/app/agents/hf_models.py` orchestrates **4 specialized local Hugging Face models** and **automatically detects system RAM** (`MODEL_PROFILE=auto`):
 
-| # | Model Role | Hugging Face Model ID | What It Produces | Measured Local Speed |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | **Zero-Shot NLI Classifier** | `valhalla/distilbart-mnli-12-3` | Direct PyTorch 3-class MNLI entailment probabilities across all 5 categories & sub-categories | ~490–610 ms |
-| **2** | **Deep 7-Emotion Transformer** | `j-hartmann/emotion-english-distilroberta-base` | Live probabilities for `anger`, `disgust`, `fear`, `sadness`, `joy`, `surprise`, and `neutral` -> drives sentiment & churn risk | ~40 ms |
-| **3** | **Dense Neural RAG Embedder** | `BAAI/bge-small-en-v1.5` | L2-normalized **384-dim semantic vectors** powering cosine search over KB runbooks, historical tickets, and HITL feedback memory | ~16 ms |
-| **4** | **Local Generative LLM** | `Qwen/Qwen2.5-0.5B-Instruct` | Warm 1–2 sentence **Plain-English AI Verdicts** and grounded customer draft replies citing `[KB-XXX]` | ~1.5–3 s |
+### Lite Profile (Auto on <= 12 GB RAM Laptops — e.g., Intel i5-1035G1 / 8 GB RAM)
+Uses PyTorch **dynamic INT8 quantization**, capped CPU threads, `gc.collect()`, and **Single-Server mode** (FastAPI serves the pre-built React UI from `web/dist` directly on port `8000` — zero Node.js/Vite process needed, saving ~400 MB RAM!):
 
-> All 4 models warm up from local cache in ~10 seconds total, require **zero API keys**, and expose live load status, device info, and inference latencies via `/api/models/status`.
+| # | Model Role | Hugging Face Model ID (Lite INT8) | Quantization & Footprint |
+| :---: | :--- | :--- | :--- |
+| **1 & 3** | **Neural Classifier & RAG Embedder** | `sentence-transformers/all-MiniLM-L6-v2` | Shared 384-dim vectors (~85 MB, ~15 ms) |
+| **2** | **Deep 7-Emotion Analyzer** | `j-hartmann/emotion-english-distilroberta-base` | PyTorch INT8 (~160 MB, ~35 ms) |
+| **4** | **Local Instruction LLM** | `HuggingFaceTB/SmolLM2-135M-Instruct` | PyTorch INT8 (~210 MB) |
+
+### Full Profile (Auto on 16 GB+ RAM / GPU Machines)
+
+| # | Model Role | Hugging Face Model ID (Full) | What It Produces |
+| :---: | :--- | :--- | :--- |
+| **1** | **Zero-Shot NLI Classifier** | `valhalla/distilbart-mnli-12-3` | 3-class MNLI entailment probabilities across 5 categories & sub-categories |
+| **2** | **Deep 7-Emotion Transformer** | `j-hartmann/emotion-english-distilroberta-base` | Live probabilities for `anger`, `disgust`, `fear`, `sadness`, `joy`, `surprise`, `neutral` |
+| **3** | **Dense Neural RAG Embedder** | `BAAI/bge-small-en-v1.5` | L2-normalized **384-dim semantic vectors** for KB & HITL vector memory |
+| **4** | **Local Generative LLM** | `Qwen/Qwen2.5-0.5B-Instruct` | Warm **Plain-English AI Verdicts** and grounded `[KB-XXX]` customer replies |
+
+> **8 GB Laptop One-Click Launch:** Just double-click **`start_lite.bat`** on Windows (requires only Python 3.10+, zero Node.js needed!) and open **http://127.0.0.1:8000**.
 
 ---
 

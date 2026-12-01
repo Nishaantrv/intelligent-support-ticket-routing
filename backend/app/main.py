@@ -1,13 +1,16 @@
 from contextlib import asynccontextmanager
 import json
+from pathlib import Path
 from typing import Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.agents.hf_models import get_hf_hub
-from app.config import get_settings
+from app.config import ROOT_DIR, get_settings
 from app.db.database import SessionLocal, engine, get_db, init_db
 from app.db.models import Customer, SystemOutage, Ticket
 from app.db.seed import seed_database
@@ -22,6 +25,9 @@ from app.services.ticket_service import (
 from app.tools.kb_tools import search_knowledge_base
 from app.tools.ops_tools import get_queue_capacity_summary
 from app.tools.vector_store import get_vector_store
+
+
+WEB_DIST_DIR = ROOT_DIR / "web" / "dist"
 
 
 def _ensure_ticket_columns() -> None:
@@ -54,8 +60,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Lisso AI — Intelligent Support Ticket Classification & Routing API",
-    version="2.0.0",
-    description="Real local 4-model Hugging Face multi-agent triage, neural RAG auto-resolution, guardrails, and workload-aware routing.",
+    version="2.1.0",
+    description="Real local 4-model Hugging Face multi-agent triage (auto Lite/Full RAM profiles), neural RAG auto-resolution, guardrails, and workload-aware routing.",
     lifespan=lifespan,
 )
 
@@ -76,10 +82,12 @@ def health_check() -> dict[str, Any]:
     return {
         "status": "ok",
         "llm_provider": settings.llm_provider,
+        "model_profile": hub.get_profile(),
         "device": hub.get_device_info(),
         "kb_articles_indexed": vs.kb_collection.count(),
         "feedback_corrections_indexed": vs.feedback_collection.count(),
         "neural_rag_active": vs.use_neural,
+        "bundled_ui_ready": (WEB_DIST_DIR / "index.html").exists(),
     }
 
 
@@ -95,7 +103,7 @@ def warmup_models() -> dict[str, Any]:
 
 @app.post("/api/models/analyze")
 def analyze_with_live_models(payload: ModelAnalyzeRequest) -> dict[str, Any]:
-    """Live 4-model neural playground: run DeBERTa-v3 + DistilRoBERTa + BGE-Small + Qwen2.5 directly on text."""
+    """Live 4-model neural playground running the active Lite or Full local Hugging Face models."""
     hub = get_hf_hub()
     if not hub.is_available():
         raise HTTPException(status_code=503, detail="Local Hugging Face models are not active (LLM_PROVIDER != local_hf)")
@@ -205,3 +213,16 @@ def toggle_outage(outage_id: str, db: Session = Depends(get_db)) -> dict[str, An
 @app.get("/api/metrics")
 def get_metrics(db: Session = Depends(get_db)) -> dict[str, Any]:
     return compute_metrics(db)
+
+
+# Single-server mode: serve pre-built Lisso React UI from FastAPI so 8 GB RAM laptops need ZERO Node.js/Vite process!
+if (WEB_DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(WEB_DIST_DIR / "assets")), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def serve_spa_root():
+    index_file = WEB_DIST_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return {"message": "Lisso AI API is running. Build frontend with 'npm run build --prefix web' or open /docs."}

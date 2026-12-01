@@ -48,8 +48,10 @@ def main() -> int:
         SAMPLES[1],
         max_new_tokens=45,
     )
-    print(f"\n  BGE-Small dim : {len(emb[0])}")
-    print(f"  Qwen2.5 LLM   : {reply}")
+    dev = hub.get_device_info()
+    print(f"Profile: {dev['profile'].upper()} | Accelerator: {dev['device_label']} | Process RAM: {dev['process_ram_mb']} MB")
+    print(f"\n  Embedder dim  : {len(emb[0])}")
+    print(f"  Local LLM     : {reply}")
     return 0
 
 
